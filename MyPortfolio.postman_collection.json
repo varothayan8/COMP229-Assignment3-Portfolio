@@ -1,0 +1,381 @@
+{
+  "info": {
+    "name": "COMP229 Assignment 3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "projectsId",
+      "value": ""
+    },
+    {
+      "key": "qualificationsId",
+      "value": ""
+    },
+    {
+      "key": "contactsId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign up",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"demo@example.test\",\n  \"password\": \"DemoPass123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Sign in (admin)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/signin",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@portfolio.test\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200) pm.collectionVariables.set(\"token\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Session / role",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "List projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/projects",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create projects",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/projects",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Example project\",\n  \"description\": \"Demo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200) pm.collectionVariables.set(\"projectsId\",pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/projects/{{projectsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PUT projects",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/projects/{{projectsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Example project\",\n  \"description\": \"Demo\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE projects",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/projects/{{projectsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "List qualifications",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/qualifications",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create qualifications",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/qualifications",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Example qualification\",\n  \"school\": \"Centennial College\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200) pm.collectionVariables.set(\"qualificationsId\",pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET qualifications",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/qualifications/{{qualificationsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PUT qualifications",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/qualifications/{{qualificationsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Example qualification\",\n  \"school\": \"Centennial College\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE qualifications",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/qualifications/{{qualificationsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "List contacts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/contacts",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create contacts",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacts",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Demo\",\n  \"lastname\": \"Contact\",\n  \"email\": \"demo@example.test\",\n  \"message\": \"Example message\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200) pm.collectionVariables.set(\"contactsId\",pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET contacts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/contacts/{{contactsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PUT contacts",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/contacts/{{contactsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Demo\",\n  \"lastname\": \"Contact\",\n  \"email\": \"demo@example.test\",\n  \"message\": \"Example message\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE contacts",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/contacts/{{contactsId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sign out",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/signout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    }
+  ]
+}

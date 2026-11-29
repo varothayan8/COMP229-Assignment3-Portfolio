@@ -1,0 +1,27 @@
+import {useState} from "react";
+import {Link} from "react-router-dom";
+import {useAuth} from "../AuthContext.jsx";
+import {api} from "../api.js";
+import useRecords from "../hooks/useRecords.js";
+const fields={
+ projects:[["title","Project title","text",true],["description","Description","textarea"],["tagline","Tagline"],["completion","Completion date","date"],["firstname","First name"],["lastname","Last name"],["email","Email","email"]],
+ qualifications:[["title","Qualification title","text",true],["school","School"],["credential","Credential"],["expected","Expected completion"],["gpa","GPA"],["description","Description","textarea"],["completion","Completion date","date"],["firstname","First name"],["lastname","Last name"],["email","Email","email"]],
+ contacts:[["firstname","First name","text",true],["lastname","Last name","text",true],["email","Email","email",true],["phone","Contact number","tel"],["message","Message","textarea"]],
+ users:[["name","Name","text",true],["email","Email","email",true],["password","Password","password"]]
+};
+const labels={projects:"Projects",qualifications:"Education / Qualifications",contacts:"Contacts",users:"Users"};
+function RecordManager({kind}){
+ const {token,isAdmin}=useAuth();const path=`/api/${kind}`;
+ const {rows,loading,error,reload}=useRecords(path,token);
+ const [editing,setEditing]=useState(null),[form,setForm]=useState({}),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[failure,setFailure]=useState("");
+ const spec=fields[kind];
+ function start(row){setEditing(row?row._id:"new");setForm(Object.fromEntries(spec.map(([k,,t])=>[k,k==="password"?"":t==="date"?String(row?.[k]||"").slice(0,10):row?.[k]||""])));setFailure("");setNotice("");}
+ async function save(e){e.preventDefault();setBusy(true);setFailure("");setNotice("");try{const create=editing==="new";const body={...form};if(kind==="users"&&!body.password&&!create)delete body.password;await api(create?path:`${path}/${editing}`,{method:create?"POST":"PUT",body,token});setNotice(create?"Record created and saved to MongoDB.":"Record updated in MongoDB.");setEditing(null);reload();}catch(e){setFailure(e.message);}finally{setBusy(false);}}
+ async function remove(row){if(!window.confirm("Delete this record permanently?"))return;setBusy(true);setFailure("");setNotice("");try{await api(`${path}/${row._id}`,{method:"DELETE",token});setNotice("Record deleted from MongoDB.");if(editing===row._id)setEditing(null);reload();}catch(e){setFailure(e.message);}finally{setBusy(false);}}
+ return <section className="glass a3-panel"><div className="a3-heading"><div><h2>{labels[kind]}</h2><p>{isAdmin?"Create, read, update and delete records.":"Read-only access. Only an administrator can change records."}</p></div>{isAdmin&&<button className="a3-primary" onClick={()=>start(null)} disabled={busy}>+ Add record</button>}</div>
+ {notice&&<p className="a3-success" role="status">{notice}</p>}{(error||failure)&&<p className="field__error" role="alert">{failure||error}</p>}
+ {isAdmin&&editing!==null&&<form className="a3-form a3-edit" onSubmit={save}><h3>{editing==="new"?"Create record":"Edit record"}</h3><div className="a3-fields">{spec.map(([key,label,type="text",required])=><label key={key}>{label}{type==="textarea"?<textarea rows="3" value={form[key]||""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} required={required}/>:<input type={type} value={form[key]||""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} required={required||(key==="password"&&editing==="new")} minLength={key==="password"?6:undefined}/>}</label>)}</div><div className="a3-actions"><button className="a3-primary" disabled={busy}>Save record</button><button type="button" className="a3-secondary" onClick={()=>setEditing(null)} disabled={busy}>Cancel</button></div></form>}
+ {loading?<p role="status">Loading records…</p>:!error&&rows.length===0?<p>No records found.</p>:<div className="a3-records">{rows.map(row=><article key={row._id} className="a3-record"><h3>{row.title||row.name||`${row.firstname} ${row.lastname}`}</h3><dl>{spec.filter(([key])=>key!=="password"&&row[key]).map(([key,label,type])=><div key={key}><dt>{label}</dt><dd>{type==="date"?String(row[key]).slice(0,10):row[key]}</dd></div>)}{kind==="users"&&<div><dt>Role</dt><dd>{row.role}</dd></div>}</dl>{isAdmin&&!(kind==="users"&&row.role==="admin")&&<div className="a3-actions"><button className="a3-secondary" onClick={()=>start(row)} disabled={busy}>Edit</button><button className="a3-danger" onClick={()=>remove(row)} disabled={busy}>Delete</button></div>}</article>)}</div>}
+ </section>;
+}
+export default function Dashboard(){const {user,isAdmin,loading}=useAuth();const [tab,setTab]=useState("projects");if(loading)return <main className="container section">Checking session…</main>;if(!user)return <main className="container section"><h1>Portfolio dashboard</h1><p>Please <Link to="/signin">sign in</Link> to continue.</p></main>;const active=!isAdmin&&tab==="users"?"projects":tab;return <main className="container section"><h1>Portfolio dashboard</h1><p>Signed in as <strong>{user.name}</strong> · <span className="a3-role">{isAdmin?"Admin":"User (read only)"}</span></p><nav className="a3-tabs" aria-label="Record types">{Object.keys(labels).filter(k=>isAdmin||k!=="users").map(k=><button key={k} className={active===k?"a3-primary":"a3-secondary"} aria-pressed={active===k} onClick={()=>setTab(k)}>{labels[k]}</button>)}</nav><RecordManager key={active+user._id} kind={active}/></main>;}

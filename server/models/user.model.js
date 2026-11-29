@@ -1,0 +1,59 @@
+import mongoose from "mongoose";
+import crypto from "crypto";
+
+const UserSchema = new mongoose.Schema({
+  name: { type: String, trim: true, required: "Name is required" },
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    unique: "Email already exists",
+    match: [/.+\@.+\..+/, "Please fill a valid email address"],
+    required: "Email is required",
+  },
+  role: { type: String, enum: ["user", "admin"], default: "user" },
+  tokenVersion: { type: Number, default: 0 },
+  // The plain "password" is a virtual field; only the hashed value + salt are stored
+  hashed_password: { type: String, required: "Password is required" },
+  salt: String,
+  created: { type: Date, default: Date.now },
+  updated: { type: Date, default: Date.now },
+});
+
+UserSchema.virtual("password")
+  .set(function (password) {
+    this._password = password;
+    this.salt = this.makeSalt();
+    this.hashed_password = this.encryptPassword(password);
+  })
+  .get(function () {
+    return this._password;
+  });
+
+UserSchema.path("hashed_password").validate(function (v) {
+  if (this._password && this._password.length < 6) {
+    this.invalidate("password", "Password must be at least 6 characters.");
+  }
+  if (this.isNew && !this._password) {
+    this.invalidate("password", "Password is required");
+  }
+}, null);
+
+UserSchema.methods = {
+  authenticate(plainText) {
+    return this.encryptPassword(plainText) === this.hashed_password;
+  },
+  encryptPassword(password) {
+    if (!password) return "";
+    try {
+      return crypto.createHmac("sha1", this.salt).update(password).digest("hex");
+    } catch (err) {
+      return "";
+    }
+  },
+  makeSalt() {
+    return crypto.randomBytes(24).toString("hex");
+  },
+};
+
+export default mongoose.model("User", UserSchema);

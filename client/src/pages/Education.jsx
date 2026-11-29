@@ -1,0 +1,6 @@
+import SectionHeading from "../components/SectionHeading.jsx";
+import {education} from "../data/profileContent.js";
+import useRecords from "../hooks/useRecords.js";
+import {Link} from "react-router-dom";
+import {useAuth} from "../AuthContext.jsx";
+export default function Education(){const {rows,loading,error}=useRecords("/api/qualifications");const {isAdmin}=useAuth();return <main className="container section"><SectionHeading as="h1" title="Education" intro="Qualifications loaded from MongoDB."/>{isAdmin&&<p><Link to="/dashboard">Manage qualifications in dashboard</Link></p>}{loading&&<p>Loading qualifications…</p>}{error&&<p role="alert" className="field__error">{error}</p>}{!loading&&!error&&!rows.length&&<p>No qualifications yet.</p>}<div className="stack-lg">{rows.map(row=><article className="edu-card glass" key={row._id}><p className="edu-card__meta">{row.expected||row.completion?.slice(0,10)} {row.gpa}</p><h2>{row.title}</h2><p className="edu-card__school">{[row.credential,row.school].filter(Boolean).join(", ")}</p><p>{row.description}</p></article>)}</div><section className="section section--tight"><SectionHeading title="Relevant coursework"/><ul className="course-grid">{education.coursework.map(course=><li key={course.name} className="glass"><h3>{course.name}</h3><p>{course.note}</p></li>)}</ul></section></main>;}
