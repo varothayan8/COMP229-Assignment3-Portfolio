@@ -1,4 +1,7 @@
 import express from "express";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import compress from "compression";
@@ -16,9 +19,11 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(compress());
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: { directives: { styleSrc: ["'self'", "https://fonts.googleapis.com", "'unsafe-inline'"], fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"], imgSrc: ["'self'", "data:", "https:"] } } }));
 app.use(cors());
-app.get("/", (req,res) => res.json({message:"Portfolio Assignment 3 API"}));
+const clientDist = fileURLToPath(new URL("../client/dist/", import.meta.url));
+const hasClient = existsSync(path.join(clientDist, "index.html"));
+if (!hasClient) app.get("/", (req,res) => res.json({message:"Portfolio API"}));
 app.get("/api/health", (req,res) => res.json({status:"ok"}));
 
 app.use("/", userRoutes);
@@ -27,6 +32,13 @@ app.use("/", contactRoutes);
 app.use("/", projectRoutes);
 app.use("/", qualificationRoutes);
 
+if (hasClient) {
+  app.use(express.static(clientDist));
+  app.get("*", (req,res,next) => {
+    if (/^\/(api|auth)(\/|$)/.test(req.path) || path.extname(req.path)) return next();
+    res.set("Cache-Control", "no-cache").sendFile(path.join(clientDist, "index.html"));
+  });
+}
 app.use((req,res) => res.status(404).json({error:"Route not found"}));
 
 // Handle auth-related errors thrown by express-jwt when a token is missing/invalid
