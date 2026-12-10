@@ -33,6 +33,7 @@ app.use("/", projectRoutes);
 app.use("/", qualificationRoutes);
 
 if (hasClient) {
+  app.use("/assets", express.static(path.join(clientDist, "assets"), { maxAge: "1y", immutable: true }));
   app.use(express.static(clientDist));
   app.get("*", (req,res,next) => {
     if (/^\/(api|auth)(\/|$)/.test(req.path) || path.extname(req.path)) return next();

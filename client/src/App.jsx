@@ -1,16 +1,17 @@
 import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import Home from "./pages/Home.jsx";
-import About from "./pages/About.jsx";
+const About = lazy(() => import("./pages/About.jsx"));
 import Projects from "./pages/Projects.jsx";
-import Education from "./pages/Education.jsx";
-import Services from "./pages/Services.jsx";
-import Contact from "./pages/Contact.jsx";
-import AuthPage from "./pages/AuthPage.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import NotFound from "./pages/NotFound.jsx";
+const Education = lazy(() => import("./pages/Education.jsx"));
+const Services = lazy(() => import("./pages/Services.jsx"));
+const Contact = lazy(() => import("./pages/Contact.jsx"));
+const AuthPage = lazy(() => import("./pages/AuthPage.jsx"));
+const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 /**
  * App — routing table for the whole site.
@@ -25,6 +26,7 @@ export default function App() {
       <ScrollToTop />
       <Navbar />
       <div id="main-content" tabIndex={-1} className="page__content">
+        <Suspense fallback={<main className="container section" role="status">Loading page…</main>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -37,6 +39,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </div>
       <Footer />
     </div>

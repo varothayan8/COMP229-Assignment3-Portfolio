@@ -65,6 +65,7 @@ export default function Home() {
             <p className="hero__lead">
               I'm {siteConfig.displayName}. I build and ship React apps powered by Firebase, Gemini AI and Stripe at {siteConfig.school}.
             </p>
+            <p data-testid="release-note">My portfolio brings together full-stack development, applied AI and projects built to solve everyday problems.</p>
             <div className="hero__actions">
               <Button to="/projects" icon="arrow">View my work</Button>
               <Button to="/about" variant="secondary">About me</Button>
@@ -77,6 +78,8 @@ export default function Home() {
             <div className="hero-phone glass">
               <img
                 src="/images/aeruvo-today.webp"
+                fetchPriority="high"
+                decoding="async"
                 alt="Aeruvo, my live weather and wardrobe app, showing today's weather"
                 width="300"
                 height="650"
